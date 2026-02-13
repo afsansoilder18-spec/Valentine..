@@ -1,0 +1,497 @@
+# Valentine..
+A playful Valentine proposal website featuring a dramatic “No” button that dodges, teleports, shrinks, and eventually disappears. The page begins with a cute begging animation and transforms into a joyful celebration with confetti and a new GIF when “Yes” is clicked. A fun, interactive, and creative way to ask one unforgettable question. 💘
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Will you be my Valentine?</title>
+<style>
+  :root{
+    --bg1:#fff0f6;
+    --bg2:#ffe6f2;
+    --accent:#ff2e6e;
+    --muted:#666;
+    --card-bg: rgba(255,255,255,0.9);
+  }
+
+  /* Basic reset */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(circle at 10% 10%, var(--bg1), var(--bg2));
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Card */
+  .card{
+    width:min(720px, 94vw);
+    background:var(--card-bg);
+    border-radius:18px;
+    padding:28px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    text-align:center;
+    position:relative;
+  }
+
+  h1{
+    color:var(--accent);
+    font-size:clamp(20px, 3.5vw, 34px);
+    margin:6px 0 12px;
+    letter-spacing:0.2px;
+    transform-origin:center;
+    animation:float 2.2s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}
+  }
+
+  p.lead{
+    color:var(--muted);
+    margin:0 0 18px;
+    font-size:clamp(14px,2.2vw,16px);
+  }
+
+  /* GIF */
+  .gif-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:18px;
+  }
+  #mainGif{
+    max-width:90%;
+    width:320px;
+    border-radius:12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  /* Buttons container */
+  .actions{
+    height:140px;
+    position:relative;
+    margin-top:6px;
+  }
+
+  button.btn{
+    --size:56px;
+    padding:12px 22px;
+    font-size:16px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition:transform .18s ease, opacity .2s ease;
+    position:absolute;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+
+  /* YES styling (left-ish by default) */
+  #yesBtn{
+    left:calc(50% - 160px);
+    top:24px;
+    background:linear-gradient(180deg,var(--accent),#ff5a8a);
+    color:white;
+  }
+  #yesBtn:active{ transform:scale(.98) }
+
+  /* NO styling (right-ish by default) */
+  #noBtn{
+    right:calc(50% - 160px);
+    top:24px;
+    background:#e9e9e9;
+    color:#222;
+  }
+
+  /* small helper: decoy buttons */
+  .decoy{
+    position:fixed;
+    pointer-events:none;
+    opacity:.95;
+    transform:translate(-50%,-50%) scale(.95);
+    transition:transform .25s ease, opacity .3s ease;
+    z-index:2500;
+    padding:10px 18px;
+    border-radius:999px;
+    background: #f7f7f7;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    color:#222;
+    font-weight:600;
+  }
+
+  /* celebration text shown after Yes */
+  .celebrate{
+    margin-top:10px;
+    font-size:20px;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    justify-content:center;
+  }
+
+  /* small responsive tweaks */
+  @media (max-width:520px){
+    .actions{height:200px}
+    #mainGif{width:260px}
+    #yesBtn{left:18%}
+    #noBtn{right:18%}
+  }
+
+  /* confetti pieces (absolute positioned) */
+  .confetti{
+    position:fixed;
+    width:10px;
+    height:10px;
+    border-radius:2px;
+    z-index:9999;
+  }
+
+  /* pleading modal (small ephemeral) */
+  .plead{
+    position:fixed;
+    left:50%;
+    top:60%;
+    transform:translate(-50%,-50%) scale(.95);
+    background:rgba(255,255,255,0.98);
+    padding:14px 18px;
+    border-radius:12px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.12);
+    z-index:3000;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    font-weight:600;
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="q">
+    <h1 id="q">Will you be my Valentine? 💘</h1>
+    <p class="lead">I made something ridiculous for you — click the right one (hint: the kind one).</p>
+
+    <div class="gif-wrap">
+      <!-- Two sources: recommended local files 'begging.gif' / 'celebrate.gif' OR these remote URLs.
+           For GitHub Pages: download GIFs into your repo and use "./begging.gif" etc to avoid broken links. -->
+      <img id="mainGif" src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif" alt="Puppy with begging eyes">
+    </div>
+
+    <div class="actions" aria-hidden="false">
+      <button id="yesBtn" class="btn" aria-label="Yes button">Yes 💝</button>
+      <button id="noBtn" class="btn" aria-label="No button">No</button>
+    </div>
+
+    <div id="after" aria-live="polite"></div>
+  </div>
+
+<script>
+/*
+  Upgraded Valentine page script
+  - 'No' button avoids cursor, teleports, spawns decoys, grows smaller, begs, then vanishes
+  - 'Yes' button triggers GIF switch, confetti, sound, message
+  - Mobile/touch supported
+  - All positions constrained to viewport
+*/
+
+/* ====== CONFIG ====== */
+const CONFIG = {
+  beggingGif: "./begging.gif" /* optionally put your local gif in repo */,
+  beggingGifFallback: "https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif",
+  celebrateGif: "./celebrate.gif",
+  celebrateGifFallback: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+  maxAttemptsBeforeHide: 8,
+  decoyCountOnTeleport: 3,
+  avoidRadius: 140,    // px radius where No starts dodging
+  teleportEvery: 2,    // teleport after this many dodges
+  pleadThreshold: 4,   // attempts when small modal shows
+  confettiAmount: 120,
+  soundUrl: null       // optional local or remote mp3 for "cheer" on yes click
+};
+
+/* ====== ELEMENTS ====== */
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const mainGif = document.getElementById('mainGif');
+const after = document.getElementById('after');
+
+/* initialize gif src (use local if you added files; otherwise fallback to remote) */
+mainGif.src = CONFIG.beggingGifFallback;
+
+/* state */
+let attempts = 0;
+let teleportCounter = 0;
+let lastMoveAt = 0;
+let noHidden = false;
+
+/* helper: clamp */
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+/* helper: get element center */
+function centerOf(el){
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width/2, y: r.top + r.height/2, w: r.width, h: r.height };
+}
+
+/* helper: random position inside viewport with margins */
+function randomPositionFor(el, margin=20){
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const x = Math.floor(Math.random() * (vw - w - margin*2)) + margin;
+  const y = Math.floor(Math.random() * (vh - h - margin*2)) + margin;
+  return { x, y };
+}
+
+/* apply transform positioning (use translate for smooth layout) */
+function setAbsPos(el, x, y){
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.position = 'fixed';
+  el.style.transition = 'transform 0.18s ease, left 0.12s ease, top 0.12s ease';
+}
+
+/* teleport the No button to random safe position */
+function teleportNo(){
+  teleportCounter++;
+  attempts++;
+  const pos = randomPositionFor(noBtn, 18);
+  setAbsPos(noBtn, pos.x, pos.y);
+  spawnDecoys(pos.x + noBtn.offsetWidth/2, pos.y + noBtn.offsetHeight/2, CONFIG.decoyCountOnTeleport);
+  maybeModifyNoAfterAttempts();
+}
+
+/* spawn temporary decoy buttons (visual trick) */
+function spawnDecoys(cx, cy, count=3){
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className = 'decoy';
+    el.textContent = i === 0 ? 'No' : (i === 1 ? 'Maybe' : 'Please?');
+    // random offset around center, but within 140px radius
+    const ang = Math.random()*Math.PI*2;
+    const r = 40 + Math.random()*100;
+    el.style.left = (cx + Math.cos(ang)*r) + 'px';
+    el.style.top = (cy + Math.sin(ang)*r) + 'px';
+    document.body.appendChild(el);
+    // fade & remove
+    setTimeout(()=> el.style.opacity = '0', 1200 + Math.random()*600);
+    setTimeout(()=> el.remove(), 2000 + Math.random()*800);
+  }
+}
+
+/* dodge logic: when cursor is near, compute vector away and move smoothly */
+function dodgeNoFromPointer(px, py){
+  if (noHidden) return;
+  const c = centerOf(noBtn);
+  const dx = c.x - px;
+  const dy = c.y - py;
+  const dist = Math.hypot(dx, dy);
+  if (dist < CONFIG.avoidRadius){
+    // push No away along normalized vector scaled to a new position
+    const normX = dx / (dist || 1);
+    const normY = dy / (dist || 1);
+    // push distance depends on closeness
+    const push = clamp((CONFIG.avoidRadius - dist) * 1.6 + 80, 80, 420);
+    let newX = clamp(c.x + normX * push - noBtn.offsetWidth/2, 12, window.innerWidth - noBtn.offsetWidth - 12);
+    let newY = clamp(c.y + normY * push - noBtn.offsetHeight/2, 12, window.innerHeight - noBtn.offsetHeight - 12);
+    setAbsPos(noBtn, newX, newY);
+    attempts++;
+    lastMoveAt = Date.now();
+    // occasional teleport for extra drama
+    if (attempts % CONFIG.teleportEvery === 0){
+      setTimeout(()=> teleportNo(), 120 + Math.random()*250);
+    }
+    maybeModifyNoAfterAttempts();
+  }
+}
+
+/* adjust No button based on how many attempts have been made */
+function maybeModifyNoAfterAttempts(){
+  if (attempts === CONFIG.pleadThreshold){
+    showPleadingModal();
+  }
+  if (attempts === 6){
+    noBtn.style.transform = 'scale(.72)';
+  }
+  if (attempts >= CONFIG.maxAttemptsBeforeHide){
+    hideNo();
+  }
+}
+
+/* show a small pleading modal near center */
+function showPleadingModal(){
+  const modal = document.createElement('div');
+  modal.className = 'plead';
+  modal.innerHTML = '🥺 Please don\'t say no...';
+  document.body.appendChild(modal);
+  setTimeout(()=> { modal.style.transform = 'translate(-50%,-50%) scale(1.02)'; }, 50);
+  setTimeout(()=> { modal.style.opacity = '0'; modal.style.transform = 'translate(-50%,-50%) scale(.96)'; }, 2400);
+  setTimeout(()=> modal.remove(), 3000);
+}
+
+/* hide the No button gracefully */
+function hideNo(){
+  noHidden = true;
+  noBtn.style.transition = 'opacity .4s ease, transform .4s ease';
+  noBtn.style.opacity = '0';
+  noBtn.style.transform = 'scale(.4) translateY(-30px)';
+  setTimeout(()=> noBtn.remove(), 520);
+}
+
+/* create confetti burst */
+function fireConfetti(amount = CONFIG.confettiAmount){
+  const colors = ['#ff3b6b','#ff7aa2','#ffd166','#ff9f9f','#c8f7f1','#ffd1f0'];
+  for(let i=0;i<amount;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random()*window.innerWidth + 'px';
+    el.style.top = '-10px';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.opacity = Math.random()*.9 + .3;
+    el.style.transform = 'rotate('+(Math.random()*360)+'deg)';
+    el.style.width = (6 + Math.random()*12) + 'px';
+    el.style.height = (6 + Math.random()*12) + 'px';
+    document.body.appendChild(el);
+    // animate falling
+    const speedX = (Math.random()-0.5)*6;
+    const speedY = 2 + Math.random()*6;
+    let angle = Math.random()*0.6 - 0.3;
+    const fall = setInterval(()=>{
+      const top = parseFloat(el.style.top) + speedY;
+      const left = parseFloat(el.style.left) + speedX;
+      el.style.top = top + 'px';
+      el.style.left = left + 'px';
+      el.style.transform = 'rotate(' + (angle*180) + 'deg)';
+      angle += 0.02;
+      if (top > window.innerHeight + 50){
+        clearInterval(fall);
+        el.remove();
+      }
+    }, 16 + Math.random()*24);
+  }
+}
+
+/* optional play sound (if provided and allowed) */
+function playSound(url){
+  if (!url) return;
+  try{
+    const a = new Audio(url);
+    a.play().catch(()=>{/* playback may require user gesture */});
+  }catch(e){}
+}
+
+/* YES click behavior */
+function onYes(){
+  // switch gif
+  if (CONFIG.celebrateGif) mainGif.src = CONFIG.celebrateGif;
+  else mainGif.src = CONFIG.celebrateGifFallback;
+
+  // message
+  after.innerHTML = `<div class="celebrate">YAY!! You made me so happy 💝</div>`;
+
+  // hide buttons
+  yesBtn.disabled = true;
+  try{ noBtn.remove(); }catch(e){}
+
+  // confetti + sound
+  fireConfetti();
+  playSound(CONFIG.soundUrl);
+
+  // small cute bounce on the heading
+  const h = document.getElementById('q');
+  h.style.transition = 'transform .4s ease';
+  h.style.transform = 'scale(1.06)';
+  setTimeout(()=> h.style.transform = 'scale(1)', 420);
+}
+
+/* initial placement: make YES and NO fixed so we can control them precisely */
+function placeInitialButtons(){
+  // put yes on left center-ish and no on right center-ish (fixed positioning)
+  const yLeft = Math.floor(window.innerHeight*0.55 - 28);
+  const yesX = Math.floor(window.innerWidth*0.38 - yesBtn.offsetWidth/2);
+  const noX = Math.floor(window.innerWidth*0.62 - noBtn.offsetWidth/2);
+  setAbsPos(yesBtn, clamp(yesX, 12, window.innerWidth-yesBtn.offsetWidth-12), clamp(yLeft, 12, window.innerHeight-yesBtn.offsetHeight-12));
+  setAbsPos(noBtn, clamp(noX, 12, window.innerWidth-noBtn.offsetWidth-12), clamp(yLeft, 12, window.innerHeight-noBtn.offsetHeight-12));
+}
+
+/* event handlers */
+window.addEventListener('mousemove', (e)=>{
+  dodgeNoFromPointer(e.clientX, e.clientY);
+});
+window.addEventListener('touchmove', (e)=>{
+  if (e.touches && e.touches[0]) {
+    const t = e.touches[0];
+    dodgeNoFromPointer(t.clientX, t.clientY);
+  }
+}, {passive:true});
+
+/* clicking / tapping NO tries to move it too (extra dodge) */
+noBtn.addEventListener('mouseenter', ()=> {
+  // immediate dodge
+  const now = Date.now();
+  if (now - lastMoveAt > 60) dodgeNoFromPointer(window.innerWidth/2, window.innerHeight/2);
+});
+noBtn.addEventListener('click', (e)=>{
+  e.preventDefault();
+  teleportNo();
+});
+
+/* touchstart on NO should teleport immediately (mobile) */
+noBtn.addEventListener('touchstart', (e)=>{
+  e.preventDefault();
+  teleportNo();
+}, {passive:false});
+
+/* yes click */
+yesBtn.addEventListener('click', (e)=>{
+  onYes();
+});
+
+/* make NO slightly shy if user moves fast near it (extra) */
+let lastMouse = {x:0,y:0, t:0};
+document.addEventListener('mousemove', (ev)=> {
+  const t = Date.now();
+  const dx = ev.clientX - lastMouse.x;
+  const dy = ev.clientY - lastMouse.y;
+  const dt = Math.max(1, t - lastMouse.t);
+  const speed = Math.hypot(dx,dy)/dt;
+  if (speed > 1.5){ // quick movement
+    // extra dodge if speed is high and pointer near button
+    const c = centerOf(noBtn);
+    const dist = Math.hypot(c.x - ev.clientX, c.y - ev.clientY);
+    if (dist < CONFIG.avoidRadius*1.1){
+      dodgeNoFromPointer(ev.clientX, ev.clientY);
+    }
+  }
+  lastMouse = {x:ev.clientX, y:ev.clientY, t};
+});
+
+/* Reposition on resize to remain visible */
+window.addEventListener('resize', () => {
+  setTimeout(()=> placeInitialButtons(), 80);
+});
+
+/* initial run */
+window.addEventListener('load', ()=>{
+  // If you have local gifs, swap these lines:
+  // mainGif.src = CONFIG.beggingGif; // <-- if you added begging.gif to repo
+  mainGif.src = CONFIG.beggingGifFallback;
+
+  placeInitialButtons();
+
+  // friendly hint: if user taps the yes button quickly, allow sound by user gesture
+  yesBtn.addEventListener('touchstart', ()=> {
+    // optional: set celebrate gif if local present
+    // mainGif.src = CONFIG.celebrateGif;
+  }, {passive:true});
+});
+</script>
+</body>
+</html>
